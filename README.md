@@ -34,6 +34,7 @@ worker name shown on the pool's dashboard.
 | `-g 0,1` | the GPUs to mine on (numbers from `--list`) |
 | `--opencl` | BOUND, MCA: use OpenCL instead of CUDA (needed for AMD cards on BOUND) |
 | `--cuda` | MCA: use CUDA (the default when there is an NVIDIA card) |
+| `--mca-classic` | MCA: use the slower 0.3.0 GPU code (see below) |
 | `-t N` | BOUND, MCA: CPU threads (default: BOUND all, MCA half, at most 8; none when GPUs are given) |
 | `--batch N` | hashes per card at once (default: what the card's memory allows) |
 | `-p solo` | mine solo instead of PPLNS |
@@ -57,16 +58,20 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 
 - Pool: `mca.koboldpool.com:3860` (PPLNS, the default) or `:3870` (solo). Your address starts with `mca1z`.
 - Each card checks itself against real Mercatura blocks when it starts, and is not used if any hash is wrong.
+- If the new (0.3.1) GPU code fails that check on a card, the miner switches that card to the 0.3.0 GPU code by
+  itself. `--mca-classic` uses the 0.3.0 code from the start.
 - MercaHash needs a lot of memory bandwidth: a desktop CPU tops out at about 6-8 threads.
-- A card shared with another miner or games: set `--batch` (16 MB each) so both fit in its memory.
+- On Intel CPUs with performance and efficiency cores, the CPU threads stay on the performance cores (faster).
+- A card shared with another miner or games: set a smaller `--batch` so both fit in its memory (each hash of a batch
+  takes about 20 MB on NVIDIA, 45 MB on AMD).
 
-Tested on our own hardware:
+Tested on our own hardware (our cards run power-limited, so a stock card may be faster):
 
 | Device | MCA |
 |---|---|
-| Desktop CPU (i5-14600KF, 8 threads) | ~1.2 kH/s |
-| RX 9070 XT (OpenCL, `--batch 512`, card shared with another miner) | ~2.9 kH/s |
-| RTX 2060 (CUDA, Linux) | ~2.26 kH/s |
+| Desktop CPU (i5-14600KF, 8 threads) | ~1.1 kH/s |
+| RX 9070 XT (OpenCL, Windows) | ~4.1-5.1 kH/s |
+| RTX 2060 (CUDA, Linux) | ~3.7 kH/s |
 
 ## HiveOS
 

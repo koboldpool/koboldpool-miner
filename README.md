@@ -32,8 +32,8 @@ worker name shown on the pool's dashboard.
 |---|---|
 | `-u ADDRESS[.worker]` | your payout address and a worker name |
 | `-g 0,1` | the GPUs to mine on (numbers from `--list`) |
-| `--opencl` | BOUND, MCA: use OpenCL instead of CUDA (needed for AMD cards on BOUND) |
-| `--cuda` | MCA: use CUDA (the default when there is an NVIDIA card) |
+| `--opencl` | BOUND, MCA: use OpenCL instead of CUDA (needed for AMD cards on BOUND; MCA: for all cards) |
+| `--cuda` | MCA: use CUDA for all cards |
 | `--mca-classic` | MCA: use the slower 0.3.0 GPU code (see below) |
 | `-t N` | BOUND, MCA: CPU threads (default: BOUND all, MCA half, at most 8; none when GPUs are given) |
 | `--batch N` | hashes per card at once (default: what the card's memory allows) |
@@ -56,9 +56,9 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8                      # 8 CPU thre
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 ```
 
+- NVIDIA and AMD cards in one rig: give `-g` the `MCA` numbers from `--list`; NVIDIA cards mine on CUDA, the others
+  on OpenCL. With `--cuda` or `--opencl`, the CUDA or OpenCL numbers.
 - Pool: `mca.koboldpool.com:3860` (PPLNS, the default) or `:3870` (solo). Your address starts with `mca1z`.
-- A rig with NVIDIA and AMD cards together: add `--opencl` and list all cards, for example `--opencl -g 0,1,2`
-  (use the "OpenCL" numbers from `koboldpool-miner --list`). Without `--opencl` only the NVIDIA cards mine.
 - Each card checks itself against real Mercatura blocks when it starts, and is not used if any hash is wrong.
 - If the new (0.3.1) GPU code fails that check on a card, the miner switches that card to the 0.3.0 GPU code by
   itself. `--mca-classic` uses the 0.3.0 code from the start.
@@ -78,9 +78,12 @@ Tested on our own hardware (our cards run power-limited, so a stock card may be 
 ## HiveOS
 
 In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
-`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.1/koboldpool-miner-0.3.1.tar.gz`), miner name
+`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.2/koboldpool-miner-0.3.2.tar.gz`), miner name
 `koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
-for example `-g 0,1` (add `--opencl` for BOUND on AMD cards). The HiveOS dashboard shows the speed for MCA only for now.
+for example `-g 0,1` (add `--opencl` for BOUND on AMD cards). MCA on a rig with NVIDIA and AMD cards: list all
+of them, for example `-g 0,1,2`, with the `MCA` numbers that
+`/hive/miners/custom/koboldpool-miner/koboldpool-miner --list` shows. The HiveOS dashboard shows the speed for MCA only
+for now.
 
 ## Status line
 

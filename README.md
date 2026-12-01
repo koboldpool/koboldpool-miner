@@ -57,6 +57,8 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 ```
 
 - Pool: `mca.koboldpool.com:3860` (PPLNS, the default) or `:3870` (solo). Your address starts with `mca1z`.
+- A rig with NVIDIA and AMD cards together: add `--opencl` and list all cards, for example `--opencl -g 0,1,2`
+  (the numbers come from `koboldpool-miner --list`). Without `--opencl` only the NVIDIA cards mine.
 - Each card checks itself against real Mercatura blocks when it starts, and is not used if any hash is wrong.
 - If the new (0.3.1) GPU code fails that check on a card, the miner switches that card to the 0.3.0 GPU code by
   itself. `--mca-classic` uses the 0.3.0 code from the start.

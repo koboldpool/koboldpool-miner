@@ -75,9 +75,10 @@ Tested on our own hardware (our cards run power-limited, so a stock card may be 
 
 ## HiveOS
 
-In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-…-hiveos.tar.gz` link, wallet
-template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options, for example `-g 0,1`
-(add `--opencl` for BOUND on AMD cards). The HiveOS dashboard shows the speed for MCA only for now.
+In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
+`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.1/koboldpool-miner-0.3.1.tar.gz`), miner name
+`koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
+for example `-g 0,1` (add `--opencl` for BOUND on AMD cards). The HiveOS dashboard shows the speed for MCA only for now.
 
 ## Status line
 

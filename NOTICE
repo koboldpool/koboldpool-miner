@@ -10,14 +10,22 @@ shipped with the program. LICENSE-APACHE holds the Apache License 2.0.
    neb-codec and neb-difficulty (https://github.com/SilasEigen/neb, v1.0.4), Apache License 2.0 (LICENSE-APACHE).
    koboldpool-miner's GPU screening kernel implements NEB's BLAKE3 and ChaCha8 steps from NEB's spec/shares.md.
 
-3. Rust crates under the Apache License 2.0 (LICENSE-APACHE)
+3. MercaHash V2 (MCA)
+   MCA mining uses Mercatura Core's MercaHash V2 code (https://github.com/Mercatura-Core/Mercatura-Core, v1.0.0):
+   src/crypto/sha3.cpp, src/crypto/mercahash_v2.cpp and src/mining/mercahash_cpu_batch.cpp, built as is with a
+   small C wrapper by Kobold Pool. The GPU code is a port of its src/mining/mercahash_gpu.h,
+   mercahash_gpu_specialized.h, cuda_backend.cu and mercahash_opencl_v2.h.
+   Copyright (c) 2026 The Mercatura Core developers, Copyright (c) 2020-present The Bitcoin Core developers.
+   MIT License, text in section H.
+
+4. Rust crates under the Apache License 2.0 (LICENSE-APACHE)
    These crates offer a choice of licenses; koboldpool-miner uses them under the Apache License 2.0:
    the Rust standard library, arrayvec, base64ct, blake3, block-buffer, cfg-if, const-oid, constant_time_eq,
    cpufeatures, crypto-common, der, digest, ed25519, getrandom, hybrid-array, itoa, libc, pkcs8, rand_core, serde,
    serde_core, serde_json, sha2, signature, spki, typenum, windows-link, zeroize.
    memchr is used under the Unlicense (public domain).
 
-4. Rust crates under other licenses, texts below
+5. Rust crates under other licenses, texts below
    - curve25519-dalek 4.1.3 and 5.0.0: BSD-3-Clause (section B)
    - ed25519-dalek 2.2.0 and 3.0.0: BSD-3-Clause (section C)
    - subtle 2.6.1: BSD-3-Clause (section D)
@@ -25,9 +33,10 @@ shipped with the program. LICENSE-APACHE holds the Apache License 2.0.
    - zmij 1.0.23 (David Tolnay): MIT (section F)
    - libloading 0.8.9: ISC (section G)
 
-5. Windows build
-   The Windows program also contains start-up code from the MinGW-w64 runtime (public domain and Zope Public
-   License 2.1, https://www.mingw-w64.org) and GCC's runtime library (GPL with the GCC Runtime Library Exception).
+6. Runtime libraries
+   Both programs contain GCC's libstdc++ and runtime library (GPL with the GCC Runtime Library Exception). The
+   Windows program also contains start-up code from the MinGW-w64 runtime (public domain and Zope Public License
+   2.1, https://www.mingw-w64.org).
 
 
 ================================================================================
@@ -262,3 +271,30 @@ AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR 
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
 NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+
+================================================================================
+H. Mercatura Core (MercaHash V2), MIT License
+================================================================================
+
+Copyright (c) 2026 The Mercatura Core developers
+Copyright (c) 2009-2026 The Bitcoin Core developers
+Copyright (c) 2009-2026 Bitcoin Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

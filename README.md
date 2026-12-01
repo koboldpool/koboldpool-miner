@@ -1,9 +1,11 @@
 # koboldpool-miner
 
-Kobold Pool's own miner for **BOUND** and **NEB**, on NVIDIA and AMD graphics cards (and the CPU for BOUND).
-**No dev fee.** It mines only on [Kobold Pool](https://koboldpool.com): that is how the pool pays for it.
+Kobold Pool's own miner for **BOUND**, **NEB** and **MCA** (Mercatura), on NVIDIA and AMD graphics cards (and the
+CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
+pays for it.
 
-Download it from the [releases](../../releases) page (Windows and Linux). Only the normal graphics driver is needed.
+Download it from the [releases](../../releases) page (Windows, Linux and HiveOS). Only the normal graphics driver is
+needed. Linux needs glibc 2.34 or newer (Ubuntu 22.04, Debian 12 or later).
 
 Not to be confused with "Kobold Miner" by kobold-dev, a separate project not made by Kobold Pool. Download
 koboldpool-miner only from this [releases](../../releases) page or [koboldpool.com](https://koboldpool.com).
@@ -17,10 +19,12 @@ koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -g 0          # BOUND on NVIDIA card
 koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -g 0 --opencl # BOUND on AMD card 0
 koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -t 8          # BOUND on 8 CPU threads
 koboldpool-miner -u YOUR_NEB_ADDRESS.rig1 -g 0,1          # NEB on cards 0 and 1
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA on NVIDIA, else OpenCL)
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1                 # MCA on the CPU
 ```
 
-The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB). `.rig1` is the worker name shown on the
-pool's dashboard.
+The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB, `mca1...` mines MCA). `.rig1` is the
+worker name shown on the pool's dashboard.
 
 ## Options
 
@@ -28,17 +32,47 @@ pool's dashboard.
 |---|---|
 | `-u ADDRESS[.worker]` | your payout address and a worker name |
 | `-g 0,1` | the GPUs to mine on (numbers from `--list`) |
-| `--opencl` | BOUND: use OpenCL instead of CUDA (needed for AMD cards) |
-| `-t N` | BOUND: CPU threads (default: all, or none when GPUs are given) |
+| `--opencl` | BOUND, MCA: use OpenCL instead of CUDA (needed for AMD cards on BOUND) |
+| `--cuda` | MCA: use CUDA (the default when there is an NVIDIA card) |
+| `-t N` | BOUND, MCA: CPU threads (default: BOUND all, MCA half, at most 8; none when GPUs are given) |
+| `--batch N` | hashes per card at once (default: what the card's memory allows) |
 | `-p solo` | mine solo instead of PPLNS |
-| `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`) |
+| `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`) |
 | `--dataset FILE` | NEB: the dataset file (default: `neb-datasets.bin` next to the miner, included in the download) |
-| `--bench S` | BOUND: test each card for S seconds without a pool |
+| `--bench S` | BOUND, MCA: test each card for S seconds without a pool (MCA: add `-u YOUR_MCA_ADDRESS`) |
 | `--pl W` | NVIDIA: power limit in watts |
 | `--cclk MHz`, `--mclk MHz` | NVIDIA: lock the core / memory clock (`0` removes the lock) |
 | `--coff MHz`, `--moff MHz` | NVIDIA: core / memory clock offset |
 
 `koboldpool-miner --help` shows all options.
+
+## MCA (Mercatura)
+
+```
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0 --opencl             # AMD card 0
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0,1 --cuda             # NVIDIA cards 0 and 1
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8                      # 8 CPU threads
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
+```
+
+- Pool: `mca.koboldpool.com:3860` (PPLNS, the default) or `:3870` (solo). Your address starts with `mca1z`.
+- Each card checks itself against real Mercatura blocks when it starts, and is not used if any hash is wrong.
+- MercaHash needs a lot of memory bandwidth: a desktop CPU tops out at about 6-8 threads.
+- A card shared with another miner or games: set `--batch` (16 MB each) so both fit in its memory.
+
+Tested on our own hardware:
+
+| Device | MCA |
+|---|---|
+| Desktop CPU (i5-14600KF, 8 threads) | ~1.2 kH/s |
+| RX 9070 XT (OpenCL, `--batch 512`, card shared with another miner) | ~2.9 kH/s |
+| RTX 2060 (CUDA, Linux) | ~2.26 kH/s |
+
+## HiveOS
+
+In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-…-hiveos.tar.gz` link, wallet
+template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options, for example `-g 0,1`
+(add `--opencl` for BOUND on AMD cards). The HiveOS dashboard shows the speed for MCA only for now.
 
 ## Status line
 
@@ -82,8 +116,8 @@ BOUND speed depends mostly on memory speed: a memory clock locked low (by anothe
 
 ## Why only Kobold Pool
 
-Kobold Pool signs every job it sends, and the miner checks the signature, so it doesn't work on other pools. The pool
-software is open source: [bound-pool](https://github.com/koboldpool/bound-pool) and
+For BOUND and NEB, Kobold Pool signs every job it sends, and the miner checks the signature, so it doesn't work on
+other pools. The pool software is open source: [bound-pool](https://github.com/koboldpool/bound-pool) and
 [neb-pool](https://github.com/koboldpool/neb-pool).
 
 ## License

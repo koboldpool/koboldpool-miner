@@ -78,7 +78,7 @@ Tested on our own hardware (our cards run power-limited, so a stock card may be 
 ## HiveOS
 
 In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
-`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.2/koboldpool-miner-0.3.2.tar.gz`), miner name
+`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.3/koboldpool-miner-0.3.3.tar.gz`), miner name
 `koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
 for example `-g 0,1` (add `--opencl` for BOUND on AMD cards). MCA on a rig with NVIDIA and AMD cards: list all
 of them, for example `-g 0,1,2`, with the `MCA` numbers that
@@ -100,6 +100,8 @@ Every 30 seconds the miner prints each card's speed, temperature, power and fan 
 `--pl`, `--cclk`, `--mclk`, `--coff` and `--moff` work as in OneZeroMiner.
 
 - One value sets every card; a list sets each card in `-g` order (`--pl 90,125`).
+- They work for BOUND, NEB and MCA. On a rig with AMD cards too, leave the AMD places empty (`--pl 120,120,`)
+  and set the AMD cards in HiveOS or AMD's software.
 - Run the miner as administrator (Windows) or with `sudo` (Linux), or the settings are skipped.
 - The settings stay after the miner stops. Undo them with `--cclk 0 --mclk 0 --coff 0 --moff 0`; the power limit
   resets when the PC restarts.

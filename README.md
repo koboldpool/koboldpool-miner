@@ -15,13 +15,17 @@ Up to 0.2.0 it was called kobold-miner.
 
 ```
 koboldpool-miner --list                                   # the GPUs it finds
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1                 # MCA on every GPU (on the CPU if there is none)
 koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -g 0          # BOUND on NVIDIA card 0
 koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -g 0 --opencl # BOUND on AMD card 0
 koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -t 8          # BOUND on 8 CPU threads
 koboldpool-miner -u YOUR_NEB_ADDRESS.rig1 -g 0,1          # NEB on cards 0 and 1
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA on NVIDIA, else OpenCL)
-koboldpool-miner -u YOUR_MCA_ADDRESS.rig1                 # MCA on the CPU
+koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8            # MCA on 8 CPU threads only
 ```
+
+Without `-g` and `-t` the miner uses every GPU (NVIDIA cards on CUDA, the others on OpenCL), so one setting fits
+every rig.
 
 The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB, `mca1...` mines MCA). `.rig1` is the
 worker name shown on the pool's dashboard.
@@ -31,12 +35,15 @@ worker name shown on the pool's dashboard.
 | Option | Meaning |
 |---|---|
 | `-u ADDRESS[.worker]` | your payout address and a worker name |
-| `-g 0,1` | the GPUs to mine on (numbers from `--list`) |
-| `--opencl` | BOUND, MCA: use OpenCL instead of CUDA (needed for AMD cards on BOUND; MCA: for all cards) |
-| `--cuda` | MCA: use CUDA for all cards |
+| `-g all` | every GPU: NVIDIA on CUDA, the others on OpenCL (the default when neither `-g` nor `-t` is given) |
+| `-g 0,1` | only these GPUs (numbers from `--list`) |
+| `--opencl` | BOUND, MCA: use OpenCL instead of CUDA for all cards (BOUND: needed for AMD cards picked with `-g 0,1`) |
+| `--cuda` | MCA: use CUDA for all cards (with no `-g` or `-g all`: every NVIDIA card) |
 | `--mca-classic` | MCA: use the slower 0.3.0 GPU code (see below) |
-| `-t N` | BOUND, MCA: CPU threads (default: BOUND all, MCA half, at most 8; none when GPUs are given) |
+| `-t N` | BOUND, MCA: CPU threads (default: none when GPUs are used; without GPUs BOUND all, MCA half, at most 8). `-t` alone mines on the CPU only; add `-g all` for both |
 | `--batch N` | hashes per card at once (default: what the card's memory allows) |
+| `--pipeline simple\|rolling\|auto` | MCA: how a card overlaps its work (default `auto`: the miner measures both once per card) |
+| `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; OpenCL on Windows a fifth) |
 | `-p solo` | mine solo instead of PPLNS |
 | `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`) |
 | `--dataset FILE` | NEB: the dataset file (default: `neb-datasets.bin` next to the miner, included in the download) |
@@ -56,16 +63,18 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8                      # 8 CPU thre
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 ```
 
-- NVIDIA and AMD cards in one rig: give `-g` the `MCA` numbers from `--list`; NVIDIA cards mine on CUDA, the others
-  on OpenCL. With `--cuda` or `--opencl`, the CUDA or OpenCL numbers.
+- NVIDIA and AMD cards in one rig: leave out `-g` (or `-g all`); NVIDIA cards mine on CUDA, the others on OpenCL.
+  To pick cards, give `-g` the `MCA` numbers from `--list` (with `--cuda` or `--opencl`, the CUDA or OpenCL numbers).
 - Pool: `mca.koboldpool.com:3860` (PPLNS, the default) or `:3870` (solo). Your address starts with `mca1z`.
 - Each card checks itself against real Mercatura blocks when it starts, and is not used if any hash is wrong.
 - If the new (0.3.1) GPU code fails that check on a card, the miner switches that card to the 0.3.0 GPU code by
   itself. `--mca-classic` uses the 0.3.0 code from the start.
 - MercaHash needs a lot of memory bandwidth: a desktop CPU tops out at about 6-8 threads.
 - On Intel CPUs with performance and efficiency cores, the CPU threads stay on the performance cores (faster).
+- The first time a card mines MCA, the miner tries both pipelines for a few seconds and keeps the faster one
+  (see Troubleshooting).
 - A card shared with another miner or games: set a smaller `--batch` so both fit in its memory (each hash of a batch
-  takes about 20 MB on NVIDIA, 45 MB on AMD).
+  takes about 20 MB in the simple pipeline, 45 MB in rolling).
 
 Tested on our own hardware (our cards run power-limited, so a stock card may be faster):
 
@@ -78,12 +87,11 @@ Tested on our own hardware (our cards run power-limited, so a stock card may be 
 ## HiveOS
 
 In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
-`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.3/koboldpool-miner-0.3.3.tar.gz`), miner name
+`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.4/koboldpool-miner-0.3.4.tar.gz`), miner name
 `koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
-for example `-g 0,1` (add `--opencl` for BOUND on AMD cards). MCA on a rig with NVIDIA and AMD cards: list all
-of them, for example `-g 0,1,2`, with the `MCA` numbers that
-`/hive/miners/custom/koboldpool-miner/koboldpool-miner --list` shows. The HiveOS dashboard shows the speed for MCA only
-for now.
+or empty. Empty extra config mines on every card, so one flight sheet fits all your rigs. To pick cards, give
+`-g` the numbers that `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list` shows. The HiveOS dashboard shows
+the speed for MCA only for now.
 
 ## Status line
 
@@ -119,6 +127,55 @@ NEB model.
 | RTX 2060 | 100 kH/s | ~118 MA/s (ffgn 1.0.10 in the same test: ~94) |
 
 BOUND speed depends mostly on memory speed: a memory clock locked low (by another miner) slows it down a lot.
+
+## Troubleshooting (MCA)
+
+The miner sets itself up per card; most people never need these options.
+
+**What it does by itself**
+
+- First start on a card: it checks the card (`self-test passed`), then measures the `simple` and `rolling` pipelines
+  for about 5 seconds each and keeps the faster (`pipelines measured (...): using rolling`). This takes up to about
+  20 seconds, once per card.
+- If a start never gets past its first batches (the card or its driver hung and the miner was restarted, for example
+  by HiveOS), the next start uses batches 20 % smaller and says so (`the last start did not get past its first
+  batches ...`). This repeats until it works, down to 64.
+- Older NVIDIA cards (GTX 10 series, P106, P104 and other Pascal cards) can't run the CUDA code: the miner mines on
+  them through OpenCL by itself (`this card can't run the CUDA code (compute 6.1); using OpenCL`). With `--cuda`
+  it stops instead; use `--opencl` for such cards.
+- RTX 50 series: the `simple` pipeline uses batches of at most 640 for safety (one RTX 5070 Ti hung at about 700
+  on one driver). A bigger `--batch`, for example `--batch 700`, may be a bit faster; if the card hangs, go back.
+- The pipeline choice and the batch limits are kept in `koboldpool-miner-tune.json` next to the miner. Delete that file to measure again (after a
+  driver update, the miner measures again by itself).
+
+**Options to try**
+
+| Problem | Try |
+|---|---|
+| A card hangs or the miner stops on it | a smaller `--batch` (for example 400), or `--pipeline rolling` |
+| A card is slower than expected | the other `--pipeline`, or `--opencl` (NVIDIA cards work on OpenCL too) |
+| Out of memory, or the card is shared with games | a smaller `--batch`, or a bigger `--reserve-mb` |
+| Windows, OpenCL card (AMD) slow, very long batches (`one batch took ... s`) | a smaller `--batch` or a bigger `--reserve-mb` (the miner leaves a fifth of the card free there, as Windows slows down instead of refusing memory) |
+| The card fails its self-test | `--mca-classic` (the older, slower GPU code) |
+| `no kernel image is available` on an NVIDIA card | leave out `--cuda` (the miner then uses OpenCL), or use `--opencl` |
+| Pick cards or the CPU | `-g 0,1` for some cards, `-t 8` for the CPU only, `-g all -t 4` for both |
+
+**Log lines**
+
+- `self-test passed`: the card hashes correctly. `self-test FAILED`: it doesn't; the miner won't use the newer code
+  on it. The usual cause is an overclock that is too high for MCA: lower that card's core or memory clock.
+- `no answer to a share for 30 s: connection lost`: the network to the pool stopped passing data; the miner
+  reconnects by itself.
+- `connection ended after ...`: what that connection did (how long, how much came from the pool). Useful when
+  reporting network problems.
+- `one batch took ... s`: the card or its driver stalled.
+- `out of memory with batches of N ...; trying M`: the card had less free memory than it reported; the miner tries
+  smaller batches by itself and keeps the size that worked.
+
+**Reporting a problem**
+
+Send us the first 30 lines of the miner's log, the card model and the driver version (`nvidia-smi` on NVIDIA), on
+Discord or through koboldpool.com.
 
 ## Safety
 

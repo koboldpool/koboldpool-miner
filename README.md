@@ -42,8 +42,8 @@ worker name shown on the pool's dashboard.
 | `--mca-classic` | MCA: use the slower 0.3.0 GPU code (see below) |
 | `-t N` | BOUND, MCA: CPU threads (default: none when GPUs are used; without GPUs BOUND all, MCA half, at most 8). `-t` alone mines on the CPU only; add `-g all` for both |
 | `--batch N` | hashes per card at once (default: what the card's memory allows) |
-| `--pipeline simple\|rolling\|auto` | MCA: how a card overlaps its work (default `auto`: the miner measures both once per card) |
-| `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; OpenCL on Windows a fifth) |
+| `--pipeline simple\|rolling\|rolling3\|deepN\|wave\|waveN\|auto` | MCA: how a card does its work (default `auto`: the miner measures them once per card; `deep*`, `wave*`: NVIDIA only) |
+| `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; CUDA on Linux a twentieth; OpenCL on Windows a fifth) |
 | `-p solo` | mine solo instead of PPLNS |
 | `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`) |
 | `--dataset FILE` | NEB: the dataset file (default: `neb-datasets.bin` next to the miner, included in the download) |
@@ -71,23 +71,29 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
   itself. `--mca-classic` uses the 0.3.0 code from the start.
 - MercaHash needs a lot of memory bandwidth: a desktop CPU tops out at about 6-8 threads.
 - On Intel CPUs with performance and efficiency cores, the CPU threads stay on the performance cores (faster).
-- The first time a card mines MCA, the miner tries both pipelines for a few seconds and keeps the faster one
-  (see Troubleshooting).
+- The first time a card mines MCA, the miner tries each pipeline for a few seconds and keeps the fastest
+  (see Troubleshooting). On NVIDIA cards it also tries a few kernel settings.
 - A card shared with another miner or games: set a smaller `--batch` so both fit in its memory (each hash of a batch
-  takes about 20 MB in the simple pipeline, 45 MB in rolling).
+  takes about 20 MB in the simple pipeline, 45 MB in rolling, 16 MB in wave).
 
-Tested on our own hardware (our cards run power-limited, so a stock card may be faster):
+Speeds on our pool, all shares accepted (H/s; the 5070 Ti and 3090 were rented, our own cards run power-limited):
 
-| Device | MCA |
-|---|---|
-| Desktop CPU (i5-14600KF, 8 threads) | ~1.1 kH/s |
-| RX 9070 XT (OpenCL, Windows) | ~4.1-5.1 kH/s |
-| RTX 2060 (CUDA, Linux) | ~3.7 kH/s |
+| Device | 0.3.4 | 0.3.5 |
+|---|---|---|
+| RTX 5070 Ti | ~12,700 | ~17,800 |
+| RTX 3090 | 11,309 | 15,571 |
+| RTX 4060 (90 W) | ~4,000 | 5,306 (Linux), 5,206 (Windows) |
+| RTX 2060 (125 W) | 3,722 | 4,630 |
+| RX 9070 XT (OpenCL) | ~6,300 | same |
+| P106-100 (OpenCL) | ~1,600 | same |
+| Desktop CPU (i5-14600KF, 8 threads) | ~1,100 | same |
+
+The first start on an NVIDIA card tunes for about 2 minutes, once per card.
 
 ## HiveOS
 
 In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
-`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.4/koboldpool-miner-0.3.4.tar.gz`), miner name
+`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.5/koboldpool-miner-0.3.5.tar.gz`), miner name
 `koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
 or empty. Empty extra config mines on every card, so one flight sheet fits all your rigs. To pick cards, give
 `-g` the numbers that `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list` shows. The HiveOS dashboard shows
@@ -135,16 +141,19 @@ The miner sets itself up per card; most people never need these options.
 **What it does by itself**
 
 - First start on a card: it checks the card (`self-test passed`), then measures the `simple` and `rolling` pipelines
-  for about 5 seconds each and keeps the faster (`pipelines measured (...): using rolling`). This takes up to about
-  20 seconds, once per card.
+  (NVIDIA: also `rolling3`, `pool3`, `pool4` and a few kernel settings) for about 5 seconds each and keeps the fastest
+  (`measured (...): using pool3 + ...`). This takes up to about 20 seconds (NVIDIA: about 2 minutes), once per card.
 - If a start never gets past its first batches (the card or its driver hung and the miner was restarted, for example
   by HiveOS), the next start uses batches 20 % smaller and says so (`the last start did not get past its first
   batches ...`). This repeats until it works, down to 64.
 - Older NVIDIA cards (GTX 10 series, P106, P104 and other Pascal cards) can't run the CUDA code: the miner mines on
   them through OpenCL by itself (`this card can't run the CUDA code (compute 6.1); using OpenCL`). With `--cuda`
   it stops instead; use `--opencl` for such cards.
-- RTX 50 series: the `simple` pipeline uses batches of at most 640 for safety (one RTX 5070 Ti hung at about 700
-  on one driver). A bigger `--batch`, for example `--batch 700`, may be a bit faster; if the card hangs, go back.
+- RTX 50 series: the `simple` pipeline uses batches of at most 640 for safety (two RTX 5070 Ti hung at about 700
+  or more). If the card hangs, use a smaller `--batch`.
+- If a card makes no progress for 90 seconds (the card or its driver is stuck), the miner says so and exits, so
+  HiveOS or your script can start it again. If that happened while it was measuring a setup, the next start leaves
+  that setup out.
 - The pipeline choice and the batch limits are kept in `koboldpool-miner-tune.json` next to the miner. Delete that file to measure again (after a
   driver update, the miner measures again by itself).
 

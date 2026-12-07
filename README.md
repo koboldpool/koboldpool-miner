@@ -46,6 +46,7 @@ worker name shown on the pool's dashboard.
 | `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; CUDA on Linux a twentieth; OpenCL on Windows a fifth) |
 | `-p solo` | mine solo instead of PPLNS |
 | `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`) |
+| `-o stratum+ssl://host:port` | the same over TLS (encrypted): the pool's TLS port is the normal port + 10000, e.g. `stratum+ssl://mca.koboldpool.com:13860` |
 | `--dataset FILE` | NEB: the dataset file (default: `neb-datasets.bin` next to the miner, included in the download) |
 | `--bench S` | BOUND, MCA: test each card for S seconds without a pool (MCA: add `-u YOUR_MCA_ADDRESS`) |
 | `--pl W` | NVIDIA: power limit in watts |

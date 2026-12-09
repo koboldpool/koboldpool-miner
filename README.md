@@ -42,7 +42,7 @@ worker name shown on the pool's dashboard.
 | `--mca-classic` | MCA: use the slower 0.3.0 GPU code (see below) |
 | `-t N` | BOUND, MCA: CPU threads (default: none when GPUs are used; without GPUs BOUND all, MCA half, at most 8). `-t` alone mines on the CPU only; add `-g all` for both |
 | `--batch N` | hashes per card at once (default: what the card's memory allows) |
-| `--pipeline simple\|rolling\|rolling3\|deepN\|wave\|waveN\|auto` | MCA: how a card does its work (default `auto`: the miner measures them once per card; `deep*`, `wave*`: NVIDIA only) |
+| `--pipeline simple\|rolling\|rolling3\|ringNmM\|deepN\|wave\|waveN\|auto` | MCA: how a card does its work (default `auto`: the miner measures them once per card; `ring*`, `deep*`, `wave*`: NVIDIA only) |
 | `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; CUDA on Linux a twentieth; OpenCL on Windows a fifth) |
 | `-p solo` | mine solo instead of PPLNS |
 | `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`) |
@@ -77,19 +77,21 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 - A card shared with another miner or games: set a smaller `--batch` so both fit in its memory (each hash of a batch
   takes about 20 MB in the simple pipeline, 45 MB in rolling, 16 MB in wave).
 
-Speeds on our pool, all shares accepted (H/s; the 5070 Ti and 3090 were rented, our own cards run power-limited):
+Speeds on our pool, all shares accepted (H/s; the 5070 Ti, 3090 and 3080 were rented, our own cards run power-limited):
 
-| Device | 0.3.4 | 0.3.5 |
+| Device | 0.3.5 | 0.3.7 |
 |---|---|---|
-| RTX 5070 Ti | ~12,700 | ~17,800 |
-| RTX 3090 | 11,309 | 15,571 |
-| RTX 4060 (90 W) | ~4,000 | 5,306 (Linux), 5,206 (Windows) |
-| RTX 2060 (125 W) | 3,722 | 4,630 |
+| RTX 5070 Ti | ~17,800 | not measured yet |
+| RTX 3090 | 15,571 | not measured yet |
+| RTX 3080 | - | ~12,600 |
+| RTX 4060 | 5,306 (Linux, 90 W), 5,206 (Windows, 90 W) | ~6,300 (Windows, 115 W; 0.3.6 at 115 W: 5,228) |
+| RTX 2060 (125 W) | 4,630 | not measured yet |
 | RX 9070 XT (OpenCL) | ~6,300 | same |
 | P106-100 (OpenCL) | ~1,600 | same |
 | Desktop CPU (i5-14600KF, 8 threads) | ~1,100 | same |
 
-The first start on an NVIDIA card tunes for about 2 minutes, once per card.
+
+The first start on an NVIDIA card tunes for about 2 minutes, once per card (and once again after each update).
 
 ## HiveOS
 

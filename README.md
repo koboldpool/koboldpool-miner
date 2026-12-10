@@ -1,6 +1,6 @@
 # koboldpool-miner
 
-Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura) and **Vela** (AMD cards only for now), on
+Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura) and **Vela**, on
 NVIDIA and AMD graphics cards (and the CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
 pays for it.
 
@@ -22,7 +22,7 @@ koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -t 8          # BOUND on 8 CPU threa
 koboldpool-miner -u YOUR_NEB_ADDRESS.rig1 -g 0,1          # NEB on cards 0 and 1
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA on NVIDIA, else OpenCL)
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8            # MCA on 8 CPU threads only
-koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # Vela on every AMD card (downloads the model once)
+koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # Vela on every card (downloads the model once)
 ```
 
 Without `-g` and `-t` the miner uses every GPU (NVIDIA cards on CUDA, the others on OpenCL), so one setting fits
@@ -95,7 +95,7 @@ Speeds on our pool, all shares accepted (H/s; the 5070 Ti, 3090 and 3080 were re
 
 The first start on an NVIDIA card tunes for about 2 minutes, once per card (and once again after each update).
 
-## Vela (beta, AMD cards)
+## Vela (beta)
 
 Vela needs the model file `sd-turbo-int.vir` (1.2 GB). On the first start the miner downloads it once from the
 official Vela project
@@ -103,14 +103,14 @@ official Vela project
 miner. You can also put it there yourself or give `--model FILE`.
 
 ```
-koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # every AMD card
+koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # every card: NVIDIA on CUDA, AMD on OpenCL
 koboldpool-miner -u YOUR_VELA_ADDRESS.rig1 -p solo -o vela.koboldpool.com:3970
 ```
 
-- Tested on the RX 9070 XT: ~25 inf/s at ~180 W. Other AMD cards are beta: before mining, each card checks its own
-  results on real Vela blocks, and a card that fails is not used.
+- Tested: RX 9070 XT ~25 inf/s, RTX 5060 Ti ~20 inf/s, RTX 4060 ~15 inf/s, RTX 3070 ~14 inf/s. Other cards are
+  beta: before mining, each card checks its own results on real Vela blocks, and a card that fails is not used.
+- NVIDIA needs an RTX 20 series card or newer.
 - A card needs about 3 GB of free memory (12 GB+ cards use 5 GB for a bit more speed).
-- NVIDIA cards are skipped for Vela in this version; NVIDIA support follows once it is fast enough.
 
 ## HiveOS
 

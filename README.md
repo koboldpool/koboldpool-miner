@@ -1,7 +1,7 @@
 # koboldpool-miner
 
-Kobold Pool's own miner for **BOUND**, **NEB** and **MCA** (Mercatura), on NVIDIA and AMD graphics cards (and the
-CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
+Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura) and **Vela** (AMD cards only for now), on
+NVIDIA and AMD graphics cards (and the CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
 pays for it.
 
 Download it from the [releases](../../releases) page (Windows, Linux and HiveOS). Only the normal graphics driver is
@@ -22,12 +22,14 @@ koboldpool-miner -u YOUR_BOUND_ADDRESS.rig1 -t 8          # BOUND on 8 CPU threa
 koboldpool-miner -u YOUR_NEB_ADDRESS.rig1 -g 0,1          # NEB on cards 0 and 1
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA on NVIDIA, else OpenCL)
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8            # MCA on 8 CPU threads only
+koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # Vela on every AMD card (downloads the model once)
 ```
 
 Without `-g` and `-t` the miner uses every GPU (NVIDIA cards on CUDA, the others on OpenCL), so one setting fits
 every rig.
 
-The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB, `mca1...` mines MCA). `.rig1` is the
+The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB, `mca1...` mines MCA, `vela1...` mines
+Vela). `.rig1` is the
 worker name shown on the pool's dashboard.
 
 ## Options
@@ -45,7 +47,7 @@ worker name shown on the pool's dashboard.
 | `--pipeline simple\|rolling\|rolling3\|ringNmM\|deepN\|wave\|waveN\|auto` | MCA: how a card does its work (default `auto`: the miner measures them once per card; `ring*`, `deep*`, `wave*`: NVIDIA only) |
 | `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; CUDA on Linux a twentieth; OpenCL on Windows a fifth) |
 | `-p solo` | mine solo instead of PPLNS |
-| `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`) |
+| `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`, `vela.koboldpool.com:3960`) |
 | `-o stratum+ssl://host:port` | the same over TLS (encrypted): the pool's TLS port is the normal port + 10000, e.g. `stratum+ssl://mca.koboldpool.com:13860` |
 | `--dataset FILE` | NEB: the dataset file (default: `neb-datasets.bin` next to the miner, included in the download) |
 | `--bench S` | BOUND, MCA: test each card for S seconds without a pool (MCA: add `-u YOUR_MCA_ADDRESS`) |
@@ -92,6 +94,23 @@ Speeds on our pool, all shares accepted (H/s; the 5070 Ti, 3090 and 3080 were re
 
 
 The first start on an NVIDIA card tunes for about 2 minutes, once per card (and once again after each update).
+
+## Vela (beta, AMD cards)
+
+Vela needs the model file `sd-turbo-int.vir` (1.2 GB). On the first start the miner downloads it once from the
+official Vela project
+([Hugging Face](https://huggingface.co/valereseach/vela-sd-turbo-int-v2-vir)), checks it and keeps it next to the
+miner. You can also put it there yourself or give `--model FILE`.
+
+```
+koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # every AMD card
+koboldpool-miner -u YOUR_VELA_ADDRESS.rig1 -p solo -o vela.koboldpool.com:3970
+```
+
+- Tested on the RX 9070 XT: ~25 inf/s at ~180 W. Other AMD cards are beta: before mining, each card checks its own
+  results on real Vela blocks, and a card that fails is not used.
+- A card needs about 3 GB of free memory (12 GB+ cards use 5 GB for a bit more speed).
+- NVIDIA cards are skipped for Vela in this version; NVIDIA support follows once it is fast enough.
 
 ## HiveOS
 

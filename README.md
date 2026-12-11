@@ -1,6 +1,6 @@
 # koboldpool-miner
 
-Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura) and **Vela**, on
+Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura), **Vela** and **FDCX** (FearDC), on
 NVIDIA and AMD graphics cards (and the CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
 pays for it.
 
@@ -23,13 +23,14 @@ koboldpool-miner -u YOUR_NEB_ADDRESS.rig1 -g 0,1          # NEB on cards 0 and 1
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA on NVIDIA, else OpenCL)
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8            # MCA on 8 CPU threads only
 koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # Vela on every card (downloads the model once)
+koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # FDCX on every NVIDIA card
 ```
 
 Without `-g` and `-t` the miner uses every GPU (NVIDIA cards on CUDA, the others on OpenCL), so one setting fits
 every rig.
 
 The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB, `mca1...` mines MCA, `vela1...` mines
-Vela). `.rig1` is the
+Vela, `fdcx1...` mines FDCX). `.rig1` is the
 worker name shown on the pool's dashboard.
 
 ## Options
@@ -47,10 +48,10 @@ worker name shown on the pool's dashboard.
 | `--pipeline simple\|rolling\|rolling3\|ringNmM\|deepN\|wave\|waveN\|auto` | MCA: how a card does its work (default `auto`: the miner measures them once per card; `ring*`, `deep*`, `wave*`: NVIDIA only) |
 | `--reserve-mb N` | MCA: memory left free on each card (default: a tenth of the card; CUDA on Linux a twentieth; OpenCL on Windows a fifth) |
 | `-p solo` | mine solo instead of PPLNS |
-| `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`, `vela.koboldpool.com:3960`) |
+| `-o host:port` | pool server (default: `bound.koboldpool.com:3480`, `neb.koboldpool.com:3460`, `mca.koboldpool.com:3860`, `vela.koboldpool.com:3960`, `fdcx.koboldpool.com:4040`) |
 | `-o stratum+ssl://host:port` | the same over TLS (encrypted): the pool's TLS port is the normal port + 10000, e.g. `stratum+ssl://mca.koboldpool.com:13860` |
 | `--dataset FILE` | NEB: the dataset file (default: `neb-datasets.bin` next to the miner, included in the download) |
-| `--bench S` | BOUND, MCA: test each card for S seconds without a pool (MCA: add `-u YOUR_MCA_ADDRESS`) |
+| `--bench S` | BOUND, MCA, FDCX: test each card for S seconds without a pool (MCA: add `-u YOUR_MCA_ADDRESS`) |
 | `--pl W` | NVIDIA: power limit in watts |
 | `--cclk MHz`, `--mclk MHz` | NVIDIA: lock the core / memory clock (`0` removes the lock) |
 | `--coff MHz`, `--moff MHz` | NVIDIA: core / memory clock offset |
@@ -113,14 +114,33 @@ koboldpool-miner -u YOUR_VELA_ADDRESS.rig1 -p solo -o vela.koboldpool.com:3970
 - NVIDIA needs an RTX 20 series card or newer.
 - A card needs about 3 GB of free memory (12 GB+ cards use 5 GB for a bit more speed).
 
+## FDCX (FearDC)
+
+NVIDIA cards with 6 GB or more (GTX 10 series / P106 and newer), on CUDA. AMD is not supported yet.
+
+```
+koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # every NVIDIA card, PPLNS
+koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1 -o fdcx.koboldpool.com:4050   # solo
+```
+
+- On each start the card builds the 4.9 GB dataset (15-75 s) and checks itself against the CPU on real FDCX blocks.
+- Measured (MH/s): RTX 3080 65.7, RTX 5060 Ti 34.6, RTX 4060 20.9, GTX 1070 16.3, P106-100 14.65 (90 W).
+  The official fdcxminer in the same tests: 3080 61.7, 5060 Ti 34.6, 1070 2.0.
+
 ## HiveOS
 
-In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
-`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.2/koboldpool-miner-0.4.2.tar.gz`), miner name
-`koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
-or empty. Empty extra config mines on every card, so one flight sheet fits all your rigs. To pick cards, give
-`-g` the numbers that `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list` shows. The HiveOS dashboard shows
-the speed for MCA only for now.
+Flight sheet:
+
+- Coin: your coin (e.g. FDCX), wallet: your address
+- Miner: *Custom*, then *Setup Miner Config*:
+  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.3/koboldpool-miner-0.4.3.tar.gz`
+  - Miner name: `koboldpool-miner` (filled in from the URL)
+  - Wallet and worker template: `%WAL%.%WORKER_NAME%`
+  - Pool URL: empty (Kobold Pool's server for the coin of your wallet), or e.g. `fdcx.koboldpool.com:4050` for solo
+  - Extra config arguments: empty (every card), or e.g. `-g 0,1`
+
+So you only set the wallet and the worker. Card numbers for `-g`: `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list`.
+The HiveOS dashboard shows the speed for MCA and FDCX.
 
 ## Status line
 
@@ -137,7 +157,7 @@ Every 30 seconds the miner prints each card's speed, temperature, power and fan 
 `--pl`, `--cclk`, `--mclk`, `--coff` and `--moff` work as in OneZeroMiner.
 
 - One value sets every card; a list sets each card in `-g` order (`--pl 90,125`).
-- They work for BOUND, NEB and MCA. On a rig with AMD cards too, leave the AMD places empty (`--pl 120,120,`)
+- They work for every coin (FDCX gains most from a memory offset, `--moff`). On a rig with AMD cards too, leave the AMD places empty (`--pl 120,120,`)
   and set the AMD cards in HiveOS or AMD's software.
 - Run the miner as administrator (Windows) or with `sudo` (Linux), or the settings are skipped.
 - The settings stay after the miner stops. Undo them with `--cclk 0 --mclk 0 --coff 0 --moff 0`; the power limit

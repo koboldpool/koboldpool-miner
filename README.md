@@ -81,13 +81,13 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 
 Speeds on our pool, all shares accepted (H/s; the 5070 Ti, 3090 and 3080 were rented, our own cards run power-limited):
 
-| Device | 0.3.5 | 0.3.7 |
+| Device | 0.4.1 | 0.4.2 |
 |---|---|---|
-| RTX 5070 Ti | ~17,800 | not measured yet |
-| RTX 3090 | 15,571 | not measured yet |
-| RTX 3080 | - | ~12,600 |
-| RTX 4060 | 5,306 (Linux, 90 W), 5,206 (Windows, 90 W) | ~6,300 (Windows, 115 W; 0.3.6 at 115 W: 5,228) |
-| RTX 2060 (125 W) | 4,630 | not measured yet |
+| RTX 5070 Ti | 18,160-18,380 | ~18,860 |
+| RTX 3090 | 15,571 (0.3.5) | not measured yet |
+| RTX 3080 | ~11,880 | ~12,700 |
+| RTX 4060 (Windows, 115 W) | ~6,290 | ~6,400 |
+| RTX 2060 (125 W) | 4,630 (0.3.5) | not measured yet |
 | RX 9070 XT (OpenCL) | ~6,300 | same |
 | P106-100 (OpenCL) | ~1,600 | same |
 | Desktop CPU (i5-14600KF, 8 threads) | ~1,100 | same |
@@ -107,7 +107,8 @@ koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # every card: NVIDIA o
 koboldpool-miner -u YOUR_VELA_ADDRESS.rig1 -p solo -o vela.koboldpool.com:3970
 ```
 
-- Tested: RX 9070 XT ~25 inf/s, RTX 5060 Ti ~20 inf/s, RTX 4060 ~15 inf/s, RTX 3070 ~14 inf/s. Other cards are
+- Tested: RTX 5070 Ti ~45.7 inf/s, RTX 3080 ~27.6 inf/s, RX 9070 XT ~25 inf/s, RTX 5060 Ti ~20 inf/s,
+  RTX 4060 ~15 inf/s, RTX 3070 ~14 inf/s. In the same tests ffgv 0.5.1 did 33.3 (5070 Ti) and 21.2 (3080). Other cards are
   beta: before mining, each card checks its own results on real Vela blocks, and a card that fails is not used.
 - NVIDIA needs an RTX 20 series card or newer.
 - A card needs about 3 GB of free memory (12 GB+ cards use 5 GB for a bit more speed).
@@ -115,7 +116,7 @@ koboldpool-miner -u YOUR_VELA_ADDRESS.rig1 -p solo -o vela.koboldpool.com:3970
 ## HiveOS
 
 In the flight sheet choose *Custom* miner, installation URL = the `koboldpool-miner-VERSION.tar.gz` link (for example
-`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.3.5/koboldpool-miner-0.3.5.tar.gz`), miner name
+`https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.2/koboldpool-miner-0.4.2.tar.gz`), miner name
 `koboldpool-miner`, wallet template `%WAL%.%WORKER_NAME%`, pool URL empty (or `host:port`), extra config the options,
 or empty. Empty extra config mines on every card, so one flight sheet fits all your rigs. To pick cards, give
 `-g` the numbers that `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list` shows. The HiveOS dashboard shows

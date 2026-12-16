@@ -94,7 +94,8 @@ Speeds on our pool, all shares accepted (H/s; the 5070 Ti, 3090 and 3080 were re
 | Desktop CPU (i5-14600KF, 8 threads) | ~1,100 | same |
 
 
-The first start on an NVIDIA card tunes for about 2 minutes, once per card (and once again after each update).
+The first start on an NVIDIA card tunes for 2-3 minutes, once per card (and once again after each update). It already
+mines while it tunes, at varying speed.
 
 ## Vela (beta)
 
@@ -133,7 +134,7 @@ Flight sheet:
 
 - Coin: your coin (e.g. FDCX), wallet: your address
 - Miner: *Custom*, then *Setup Miner Config*:
-  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.3/koboldpool-miner-0.4.3.tar.gz`
+  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.4/koboldpool-miner-0.4.4.tar.gz`
   - Miner name: `koboldpool-miner` (filled in from the URL)
   - Wallet and worker template: `%WAL%.%WORKER_NAME%`
   - Pool URL: empty (Kobold Pool's server for the coin of your wallet), or e.g. `fdcx.koboldpool.com:4050` for solo

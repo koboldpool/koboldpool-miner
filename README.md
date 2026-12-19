@@ -134,7 +134,7 @@ Flight sheet:
 
 - Coin: your coin (e.g. FDCX), wallet: your address
 - Miner: *Custom*, then *Setup Miner Config*:
-  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.5/koboldpool-miner-0.4.5.tar.gz`
+  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.6/koboldpool-miner-0.4.6.tar.gz`
   - Miner name: `koboldpool-miner` (filled in from the URL)
   - Wallet and worker template: `%WAL%.%WORKER_NAME%`
   - Pool URL: empty (Kobold Pool's server for the coin of your wallet), or e.g. `fdcx.koboldpool.com:4050` for solo

@@ -1,5 +1,7 @@
 # koboldpool-miner
 
+> **23 Dec 2026:** we re-uploaded this repository to clean up its history, so download counts and release dates started over. The miners themselves are unchanged. You can check your download against `SHA256SUMS` in the release.
+
 Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura), **Vela** and **FDCX** (FearDC), on
 NVIDIA and AMD graphics cards (and the CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
 pays for it.

@@ -2,8 +2,8 @@
 
 > **23 Dec 2026:** we re-uploaded this repository to clean up its history, so download counts and release dates started over. The miners themselves are unchanged. You can check your download against `SHA256SUMS` in the release.
 
-Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura), **Vela** and **FDCX** (FearDC), on
-NVIDIA and AMD graphics cards (and the CPU for BOUND and MCA). **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
+Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura), **Vela**, **FDCX** (FearDC), **KRSS** (Korsis),
+**RIME** and **RIC** (Riecoin), on NVIDIA and AMD graphics cards and the CPU. **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
 pays for it.
 
 Download it from the [releases](../../releases) page (Windows, Linux and HiveOS). Only the normal graphics driver is
@@ -25,7 +25,7 @@ koboldpool-miner -u YOUR_NEB_ADDRESS.rig1 -g 0,1          # NEB on cards 0 and 1
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA on NVIDIA, else OpenCL)
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8            # MCA on 8 CPU threads only
 koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # Vela on every card (downloads the model once)
-koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # FDCX on every NVIDIA card
+koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # FDCX on every card
 ```
 
 Without `-g` and `-t` the miner uses every GPU (NVIDIA cards on CUDA, the others on OpenCL), so one setting fits
@@ -42,7 +42,7 @@ worker name shown on the pool's dashboard.
 | `-u ADDRESS[.worker]` | your payout address and a worker name |
 | `-g all` | every GPU: NVIDIA on CUDA, the others on OpenCL (the default when neither `-g` nor `-t` is given) |
 | `-g 0,1` | only these GPUs (numbers from `--list`) |
-| `--opencl` | BOUND, MCA: use OpenCL instead of CUDA for all cards (BOUND: needed for AMD cards picked with `-g 0,1`) |
+| `--opencl` | BOUND, MCA, Vela, FDCX: use OpenCL instead of CUDA for all cards (BOUND: needed for AMD cards picked with `-g 0,1`) |
 | `--cuda` | MCA: use CUDA for all cards (with no `-g` or `-g all`: every NVIDIA card) |
 | `--mca-classic` | MCA: use the slower 0.3.0 GPU code (see below) |
 | `-t N` | BOUND, MCA: CPU threads (default: none when GPUs are used; without GPUs BOUND all, MCA half, at most 8). `-t` alone mines on the CPU only; add `-g all` for both |
@@ -82,21 +82,23 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -o mca.koboldpool.com:3870  # solo
 - A card shared with another miner or games: set a smaller `--batch` so both fit in its memory (each hash of a batch
   takes about 20 MB in the simple pipeline, 45 MB in rolling, 16 MB in wave).
 
-Speeds on our pool, all shares accepted (H/s; the 5070 Ti, 3090 and 3080 were rented, our own cards run power-limited):
+MCA speeds on our pool with 0.4.7, all shares accepted (most NVIDIA cards were rented):
 
-| Device | 0.4.1 | 0.4.2 |
-|---|---|---|
-| RTX 5070 Ti | 18,160-18,380 | ~18,860 |
-| RTX 3090 | 15,571 (0.3.5) | not measured yet |
-| RTX 3080 | ~11,880 | ~12,700 |
-| RTX 4060 (Windows, 115 W) | ~6,290 | ~6,400 |
-| RTX 2060 (125 W) | 4,630 (0.3.5) | not measured yet |
-| RX 9070 XT (OpenCL) | ~6,300 | same |
-| P106-100 (OpenCL) | ~1,600 | same |
-| Desktop CPU (i5-14600KF, 8 threads) | ~1,100 | same |
+| Device | H/s |
+|---|---|
+| RTX 5090 | ~37,500 |
+| RTX 4090 | ~22,600 |
+| RTX 5070 Ti | ~19,000 |
+| RTX 3080 | ~13,400 |
+| RX 9070 XT | ~8,300 |
+| RTX 3060 | ~7,800 |
+| RTX 2070 SUPER | ~7,000 |
+| RTX 4060 (90 W) | ~6,500 |
+| Tesla P40 | ~4,000 |
+| Desktop CPU (i5-14600KF, 8 threads) | ~1,100 |
 
 
-The first start on an NVIDIA card tunes for 2-3 minutes, once per card (and once again after each update). It already
+The first start on an NVIDIA card tunes for up to 4 minutes, once per card (and once again after each update). It already
 mines while it tunes, at varying speed.
 
 ## Vela (beta)
@@ -119,16 +121,32 @@ koboldpool-miner -u YOUR_VELA_ADDRESS.rig1 -p solo -o vela.koboldpool.com:3970
 
 ## FDCX (FearDC)
 
-NVIDIA cards with 6 GB or more (GTX 10 series / P106 and newer), on CUDA. AMD is not supported yet.
+Cards with 6 GB or more: NVIDIA (GTX 10 series / P106 and newer) on CUDA, AMD on OpenCL.
 
 ```
-koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # every NVIDIA card, PPLNS
+koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # every card, PPLNS
 koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1 -o fdcx.koboldpool.com:4050   # solo
 ```
 
 - On each start the card builds the 4.9 GB dataset (15-75 s) and checks itself against the CPU on real FDCX blocks.
 - Measured (MH/s): RTX 3080 65.7, RTX 5060 Ti 34.6, RTX 4060 20.9, GTX 1070 16.3, P106-100 14.65 (90 W).
-  The official fdcxminer in the same tests: 3080 61.7, 5060 Ti 34.6, 1070 2.0.
+  The official fdcxminer in the same tests: 3080 61.7, 5060 Ti 34.6, 1070 2.0. AMD: RX 9070 XT 26.3.
+
+## KRSS, RIME and RIC
+
+The miner also does what korsis-miner, koboldpool-rime-miner and ric-gpu-miner did. The coin follows
+from the address (or `-a krss`, `-a rime`, `-a ric`).
+
+```
+koboldpool-miner -u krss1_YOUR_ADDRESS.rig1               # Korsis (KRSS), CPU
+koboldpool-miner -u trime1YOUR_ADDRESS.rig1               # Rime (RIME) T0 testnet, CPU (test coins, no payouts)
+koboldpool-miner -u ric1YOUR_ADDRESS.rig1 -g 0            # Riecoin (RIC), GPU (or -g all; numbers from -a ric --list)
+```
+
+- `-t N` sets the CPU threads, `-o host:port` another port (solo: KRSS 3990, RIME 4310, RIC 3550).
+- RIME needs about 2.5 GB of free memory (`--light`: 256 MB, much slower).
+- Each of these has more options: add `--help`, for example `koboldpool-miner -a ric --help`.
+- Speed test without a pool: `koboldpool-miner -a krss --bench 30` (also `-a rime`, `-a ric`).
 
 ## HiveOS
 
@@ -136,14 +154,14 @@ Flight sheet:
 
 - Coin: your coin (e.g. FDCX), wallet: your address
 - Miner: *Custom*, then *Setup Miner Config*:
-  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.6/koboldpool-miner-0.4.6.tar.gz`
+  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.7/koboldpool-miner-0.4.7.tar.gz`
   - Miner name: `koboldpool-miner` (filled in from the URL)
   - Wallet and worker template: `%WAL%.%WORKER_NAME%`
   - Pool URL: empty (Kobold Pool's server for the coin of your wallet), or e.g. `fdcx.koboldpool.com:4050` for solo
   - Extra config arguments: empty (every card), or e.g. `-g 0,1`
 
 So you only set the wallet and the worker. Card numbers for `-g`: `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list`.
-The HiveOS dashboard shows the speed for MCA and FDCX.
+The HiveOS dashboard shows the speed for MCA and FDCX (0 for the other coins).
 
 ## Status line
 

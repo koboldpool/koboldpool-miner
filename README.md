@@ -3,7 +3,7 @@
 > **23 Dec 2026:** we re-uploaded this repository to clean up its history, so download counts and release dates started over. The miners themselves are unchanged. You can check your download against `SHA256SUMS` in the release.
 
 Kobold Pool's own miner for **BOUND**, **NEB**, **MCA** (Mercatura), **Vela**, **FDCX** (FearDC), **KRSS** (Korsis),
-**RIME** and **RIC** (Riecoin), on NVIDIA and AMD graphics cards and the CPU. **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
+**RIME**, **RIC** (Riecoin) and **EPROOF** (Eonproof), on NVIDIA and AMD graphics cards and the CPU. **No dev fee.** It is made for [Kobold Pool](https://koboldpool.com): that is how the pool
 pays for it.
 
 Download it from the [releases](../../releases) page (Windows, Linux and HiveOS). Only the normal graphics driver is
@@ -26,13 +26,14 @@ koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -g 0            # MCA on card 0 (CUDA 
 koboldpool-miner -u YOUR_MCA_ADDRESS.rig1 -t 8            # MCA on 8 CPU threads only
 koboldpool-miner -u YOUR_VELA_ADDRESS.rig1                # Vela on every card (downloads the model once)
 koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1                # FDCX on every card
+koboldpool-miner -u YOUR_EPROOF_ADDRESS.rig1              # Eonproof on every card
 ```
 
 Without `-g` and `-t` the miner uses every GPU (NVIDIA cards on CUDA, the others on OpenCL), so one setting fits
 every rig.
 
 The coin follows from the address (`B...` mines BOUND, `neb1...` mines NEB, `mca1...` mines MCA, `vela1...` mines
-Vela, `fdcx1...` mines FDCX). `.rig1` is the
+Vela, `fdcx1...` mines FDCX, `ep...` mines Eonproof). `.rig1` is the
 worker name shown on the pool's dashboard.
 
 ## Options
@@ -132,6 +133,19 @@ koboldpool-miner -u YOUR_FDCX_ADDRESS.rig1 -o fdcx.koboldpool.com:4050   # solo
 - Measured (MH/s): RTX 3080 65.7, RTX 5060 Ti 34.6, RTX 4060 20.9, GTX 1070 16.3, P106-100 14.65 (90 W).
   The official fdcxminer in the same tests: 3080 61.7, 5060 Ti 34.6, 1070 2.0. AMD: RX 9070 XT 26.3.
 
+## Eonproof (EPROOF)
+
+NVIDIA on CUDA, AMD on OpenCL, every card at once. Mainnet starts on 3 January 2027.
+
+```
+koboldpool-miner -u YOUR_EPROOF_ADDRESS.rig1              # every card, PPLNS
+koboldpool-miner -u YOUR_EPROOF_ADDRESS.rig1 -p solo      # solo
+```
+
+- Pool: `eonproof.koboldpool.com:4560` (PPLNS) or `:4570` (solo). Your address starts with `ep`.
+- Own share difficulty: add `+N` to the address (`YOUR_EPROOF_ADDRESS+100000000.rig1`).
+- Measured: RTX 4060 ~957 MH/s (official miner 623 MH/s on the same card).
+
 ## KRSS, RIME and RIC
 
 The miner also does what korsis-miner, koboldpool-rime-miner and ric-gpu-miner did. The coin follows
@@ -154,14 +168,14 @@ Flight sheet:
 
 - Coin: your coin (e.g. FDCX), wallet: your address
 - Miner: *Custom*, then *Setup Miner Config*:
-  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.7/koboldpool-miner-0.4.7.tar.gz`
+  - Installation URL: `https://github.com/koboldpool/koboldpool-miner/releases/download/v0.4.8/koboldpool-miner-0.4.8.tar.gz`
   - Miner name: `koboldpool-miner` (filled in from the URL)
   - Wallet and worker template: `%WAL%.%WORKER_NAME%`
   - Pool URL: empty (Kobold Pool's server for the coin of your wallet), or e.g. `fdcx.koboldpool.com:4050` for solo
   - Extra config arguments: empty (every card), or e.g. `-g 0,1`
 
 So you only set the wallet and the worker. Card numbers for `-g`: `/hive/miners/custom/koboldpool-miner/koboldpool-miner --list`.
-The HiveOS dashboard shows the speed for MCA and FDCX (0 for the other coins).
+The HiveOS dashboard shows the speed for MCA, FDCX and Eonproof (0 for the other coins).
 
 ## Status line
 
